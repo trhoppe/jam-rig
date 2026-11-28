@@ -250,9 +250,9 @@ import JamCore
     }
     private static var microphoneHelp: String {
         #if os(macOS)
-        "Allow Mac Jams in System Settings → Privacy & Security → Microphone."
+        "Allow Jam Rig in System Settings → Privacy & Security → Microphone."
         #else
-        "Allow Mac Jams in Settings → Privacy & Security → Microphone."
+        "Allow Jam Rig in Settings → Privacy & Security → Microphone."
         #endif
     }
     func startAudio() async {

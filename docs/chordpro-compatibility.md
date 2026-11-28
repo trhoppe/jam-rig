@@ -4,7 +4,7 @@ Audited 2026-11-02 against the official [file-format introduction](https://www.c
 [directive catalog](https://www.chordpro.org/chordpro/chordpro-directives/), and
 [chord specification](https://www.chordpro.org/chordpro/chordpro-chords/).
 
-Mac Jams supports the common lead-sheet subset of ChordPro. **It is not yet a
+Jam Rig supports the common lead-sheet subset of ChordPro. **It is not yet a
 complete implementation of every ChordPro 6 feature.** The JSON library is a
 JustChords-compatible container; each song's `rawData` holds ChordPro source.
 The editor saves that source, including directives it cannot render. ChordPro
@@ -94,7 +94,7 @@ ordinary text; it is not rendered as the intended notation.
 | Inline markup | Pango-style spans, bold/italic tags, symbols, struts, bookmarks and links. |
 | Substitutions | `%{metadata}` interpolation, chord-property expansions and computed metadata such as `_key` / `key_actual`. |
 | Embedded resources/notation | `image`, ABC, LilyPond, SVG and textblock delegated environments. No external programs or resources are loaded. |
-| Printing/layout controls | `new_song/ns`, page/physical-page breaks, `column_break/colb`, `pagetype`, `titles`, `columns/col`, and font/size/colour directives. Mac Jams uses its responsive reading layout and user font/column controls. A multi-song source is not split into library entries. |
+| Printing/layout controls | `new_song/ns`, page/physical-page breaks, `column_break/colb`, `pagetype`, `titles`, `columns/col`, and font/size/colour directives. Jam Rig uses its responsive reading layout and user font/column controls. A multi-song source is not split into library entries. |
 | Conditional directives | Instrument/user/metadata selectors such as `comment-guitar` and conditional environments. |
 
 Matching every formatting choice of the reference PDF renderer is separate from
@@ -119,7 +119,7 @@ features, duration, escapes, and existing lyric/chord layout behavior. An option
 read-only integration audit can be run locally:
 
 ```sh
-MAC_JAMS_CHORDPRO_AUDIT_LIBRARY="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Mac Looper/library.json" swift test
+MAC_JAMS_CHORDPRO_AUDIT_LIBRARY="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Jam Rig/library.json" swift test
 ```
 
 The environment variable is optional; without it only that private-library test

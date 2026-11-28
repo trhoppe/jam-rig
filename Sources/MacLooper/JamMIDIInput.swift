@@ -18,7 +18,7 @@ import JamCore
         self.handler = handler
         generation = UUID(); let token = generation
         if client == 0 {
-            let result = MIDIClientCreateWithBlock("Mac Jams Pedals" as CFString, &client) { [weak self] _ in
+            let result = MIDIClientCreateWithBlock("Jam Rig Pedals" as CFString, &client) { [weak self] _ in
                 Task { @MainActor in self?.refreshSources() }
             }
             guard result == noErr else { status = "MIDI unavailable (\(result))"; return }

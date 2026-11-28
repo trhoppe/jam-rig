@@ -124,7 +124,7 @@ typealias PluginEditorController = UIViewController
                    let state = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
                     self.pendingState = state
                 }
-                node.auAudioUnit.contextName = "Mac Jams · Drums"
+                node.auAudioUnit.contextName = "Jam Rig · Drums"
                 self.transport.tempo = self.tempo
                 self.transport.attach(to: node.auAudioUnit)
                 self.node = node; self.ready = true

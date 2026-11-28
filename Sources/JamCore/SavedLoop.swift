@@ -69,7 +69,7 @@ public enum LoopFileError: LocalizedError {
     case invalid, unavailable, transfer
     public var errorDescription: String? {
         switch self {
-        case .invalid: "This isn’t a supported Mac Jams loop file, or its audio is damaged."
+        case .invalid: "This isn’t a supported Jam Rig loop file, or its audio is damaged."
         case .unavailable: "Finish recording a loop before saving it."
         case .transfer: "The loop couldn’t be transferred. Your current loop has been kept. Try again."
         }

@@ -38,7 +38,17 @@ public struct RecoveredSongDraft: Codable, Identifiable, Sendable {
         savedLoopName = draft.savedLoopName; backingTrackPath = draft.backingTrackPath; backingImport = draft.backingImport
         newSong = draft.isNew; originalPlaylistIDs = draft.originalPlaylistIDs; playlistIDs = draft.playlistIDs
     }
-    public static func identity(_ library: URL) -> String { library.standardizedFileURL.resolvingSymlinksInPath().path }
+    public static func identity(_ library: URL) -> String {
+        let resolved = library.standardizedFileURL.resolvingSymlinksInPath()
+        let folder = resolved.deletingLastPathComponent()
+        let parent = folder.deletingLastPathComponent()
+        // Keep device-local drafts findable across the shared iCloud folder rename.
+        if resolved.lastPathComponent == "library.json", folder.lastPathComponent == "Jam Rig",
+           parent.lastPathComponent == "com~apple~CloudDocs" {
+            return parent.appendingPathComponent("Mac Looper/library.json").path
+        }
+        return resolved.path
+    }
 }
 
 /// Device-local recovery, deliberately outside iCloud. Atomic writes are serialized

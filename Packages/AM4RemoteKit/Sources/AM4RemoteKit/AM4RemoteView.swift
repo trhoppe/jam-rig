@@ -949,7 +949,7 @@ private struct EffectPanel: View {
 
 
 /// A navigation split owns the Mac window's toolbar/titlebar. The remote is an
-/// overlay inside Mac Jams, so use a content-only split on Mac and keep the
+/// overlay inside Jam Rig, so use a content-only split on Mac and keep the
 /// original adaptive preset navigation on iPad.
 private struct AM4WorkspaceSplit<Sidebar: View, Detail: View>: View {
     @State private var showingDetail = false

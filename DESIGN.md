@@ -1,4 +1,4 @@
-# Mac Jams design system
+# Jam Rig design system
 
 Shared SwiftUI components live in `Packages/JamDesignKit`. Both the app and
 AM4RemoteKit depend on that package, so surfaces, colors, button feedback, and

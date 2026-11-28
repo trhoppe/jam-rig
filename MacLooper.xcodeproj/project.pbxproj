@@ -273,7 +273,7 @@
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.application";
 			"includeInIndex" = "0";
-			"path" = "Mac Jams.app";
+			"path" = "Jam Rig.app";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
 		"D25D4279C35D2B798B8A8B4F" = {
@@ -566,12 +566,12 @@
 				"SWIFT_STRICT_CONCURRENCY" = "minimal";
 				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/../Frameworks";
-				"PRODUCT_NAME" = "Mac Jams";
+				"PRODUCT_NAME" = "Jam Rig";
 				"EXECUTABLE_NAME" = "MacLooper";
 				"PRODUCT_MODULE_NAME" = "MacLooper";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Mac Jams";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Mac Jams listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Jam Rig";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Jam Rig listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
 				"CURRENT_PROJECT_VERSION" = "6";
 				"MARKETING_VERSION" = "0.3.0";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -601,12 +601,12 @@
 				"SWIFT_STRICT_CONCURRENCY" = "minimal";
 				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/../Frameworks";
-				"PRODUCT_NAME" = "Mac Jams";
+				"PRODUCT_NAME" = "Jam Rig";
 				"EXECUTABLE_NAME" = "MacLooper";
 				"PRODUCT_MODULE_NAME" = "MacLooper";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Mac Jams";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Mac Jams listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Jam Rig";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Jam Rig listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
 				"CURRENT_PROJECT_VERSION" = "6";
 				"MARKETING_VERSION" = "0.3.0";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -653,7 +653,7 @@
 				"BC673CD61FE16E60FE816EA8",
 				"332BC7C9937B8FF8B54F167C",
 			);
-			"productName" = "Mac Jams";
+			"productName" = "Jam Rig";
 			"productReference" = "347C5000B9C2D8FA065C16E9";
 			"productType" = "com.apple.product-type.application";
 		};
@@ -661,7 +661,7 @@
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.application";
 			"includeInIndex" = "0";
-			"path" = "Mac Jams.app";
+			"path" = "Jam Rig.app";
 			"sourceTree" = "BUILT_PRODUCTS_DIR";
 		};
 		"201FDA2043418E1DB4D0CFAB" = {
@@ -954,12 +954,12 @@
 				"SWIFT_STRICT_CONCURRENCY" = "minimal";
 				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				"PRODUCT_NAME" = "Mac Jams";
+				"PRODUCT_NAME" = "Jam Rig";
 				"EXECUTABLE_NAME" = "MacLooper";
 				"PRODUCT_MODULE_NAME" = "MacLooper";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Mac Jams";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Mac Jams listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Jam Rig";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Jam Rig listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
 				"CURRENT_PROJECT_VERSION" = "6";
 				"MARKETING_VERSION" = "0.3.0";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -996,12 +996,12 @@
 				"SWIFT_STRICT_CONCURRENCY" = "minimal";
 				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				"PRODUCT_NAME" = "Mac Jams";
+				"PRODUCT_NAME" = "Jam Rig";
 				"EXECUTABLE_NAME" = "MacLooper";
 				"PRODUCT_MODULE_NAME" = "MacLooper";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Mac Jams";
-				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Mac Jams listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Jam Rig";
+				"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Jam Rig listens to your guitar interface to trigger and capture a loop. Live guitar is monitored by your interface.";
 				"CURRENT_PROJECT_VERSION" = "6";
 				"MARKETING_VERSION" = "0.3.0";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -1055,7 +1055,7 @@
 				"B0A018D82C1C8DD029DB8EF0",
 				"76D39E316E24D62ADE121E29",
 			);
-			"productName" = "Mac Jams";
+			"productName" = "Jam Rig";
 			"productReference" = "2D7F403A62505FBF2C0EC577";
 			"productType" = "com.apple.product-type.application";
 		};
@@ -1338,7 +1338,7 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"DEVELOPMENT_TEAM" = "S37ZVC89JW";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Mac Jams.app/MacLooper";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Jam Rig.app/MacLooper";
 				"BUNDLE_LOADER" = "$(TEST_HOST)";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 				"DEBUG_INFORMATION_FORMAT" = "dwarf";
@@ -1366,7 +1366,7 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"DEVELOPMENT_TEAM" = "S37ZVC89JW";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Mac Jams.app/MacLooper";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Jam Rig.app/MacLooper";
 				"BUNDLE_LOADER" = "$(TEST_HOST)";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
 				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";

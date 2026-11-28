@@ -112,6 +112,16 @@ enum LaunchOptions {
                     #if os(macOS)
                     delegate.model = model; delegate.library = library; delegate.remote = session.remote; delegate.files = files
                     #endif
+                    #if DEBUG && os(iOS)
+                    if let expected = LaunchOptions.value("--verify-library-folder") {
+                        await library.refresh()
+                        let opened = library.library != nil && library.folderURL.lastPathComponent == expected
+                        let summary = opened ? "PASS: Jam Rig library opened with \(library.songs.count) songs."
+                            : "FAIL: Jam Rig library did not open from the expected folder."
+                        print(summary)
+                        exit(opened ? 0 : 1)
+                    }
+                    #endif
                     #if DEBUG && os(macOS)
                     if let previewPath = LaunchOptions.value("--render-preview") {
                         if let folderPath = LaunchOptions.value("--audio-folder") {
@@ -212,11 +222,11 @@ enum LaunchOptions {
     @SceneBuilder private func mainWindow<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some Scene {
         #if os(macOS)
         // Finder opens another track in the existing player window.
-        Window("Mac Jams", id: "main", content: content)
+        Window("Jam Rig", id: "main", content: content)
             .defaultSize(width: 1320, height: 860)
             .windowResizability(.contentMinSize)
         #else
-        WindowGroup("Mac Jams", makeContent: content)
+        WindowGroup("Jam Rig", makeContent: content)
         #endif
     }
 }
@@ -337,13 +347,13 @@ enum LaunchOptions {
                 .keyboardShortcut(.leftArrow, modifiers: []).disabled(!available.canRestart || available.editing || remote.isPresented)
             #if os(macOS)
             Divider()
-            Button("Make Mac Jams the Default MP3 Player") {
+            Button("Make Jam Rig the Default MP3 Player") {
                 Task {
                     do {
                         try await NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: .mp3)
                     } catch {
                         let alert = NSAlert(error: error)
-                        alert.messageText = "Couldn’t set Mac Jams as the default MP3 player"
+                        alert.messageText = "Couldn’t set Jam Rig as the default MP3 player"
                         alert.runModal()
                     }
                 }

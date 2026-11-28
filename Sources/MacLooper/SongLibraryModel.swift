@@ -83,9 +83,17 @@ import JamCore
         self.defaults = defaults; self.readLibrary = readLibrary; self.readTracks = readTracks
         sortOrder = SongSortOrder(rawValue: defaults.string(forKey: "songSortOrder") ?? "") ?? .songName
         #if os(macOS)
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let own = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs/Mac Looper", isDirectory: true)
-        folderURL = folderOverride ?? Self.resolve(defaults.data(forKey: "libraryFolder")) ?? own
+        let cloud = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+        let renamed = cloud.appendingPathComponent("Jam Rig", isDirectory: true)
+        let legacy = cloud.appendingPathComponent("Mac Looper", isDirectory: true)
+        let hasRenamedLibrary = FileManager.default.fileExists(atPath: renamed.appendingPathComponent("library.json").path)
+        var bookmarked = Self.resolve(defaults.data(forKey: "libraryFolder"))
+        if hasRenamedLibrary, bookmarked?.standardizedFileURL.path == legacy.path,
+           !FileManager.default.fileExists(atPath: legacy.path) {
+            bookmarked = nil
+        }
+        folderURL = folderOverride ?? bookmarked ?? (hasRenamedLibrary ? renamed : legacy)
         #else
         folderURL = folderOverride ?? Self.resolve(defaults.data(forKey: "libraryFolder")) ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Library", isDirectory: true)
         #endif
@@ -191,7 +199,7 @@ import JamCore
                 for (id, url) in tracks { backingLinks[id] = url.path }
                 conflicts = versions
                 error = versions.isEmpty ? cloudWarning : SongEditError.unresolvedCloudConflict.localizedDescription
-                status = "\(next.songs.count) songs · " + (cloudWarning == nil ? "Mac Jams library" : "iCloud update pending")
+                status = "\(next.songs.count) songs · " + (cloudWarning == nil ? "Jam Rig library" : "iCloud update pending")
                 if let id = selectedSongID, !next.songs.contains(where: { $0.id == id }) { selectedSongID = nil }
             } catch {
                 guard token == revision, !Task.isCancelled else { continue }
@@ -229,7 +237,7 @@ import JamCore
             let next = try await io.save(draft, to: destination, importingBacking: source)
             guard token == revision else { throw SongEditError.conflict }
             library = next; lastBytes = next.originalData; error = nil
-            status = "\(next.songs.count) songs · saved to Mac Jams"
+            status = "\(next.songs.count) songs · saved to Jam Rig"
             if let playlistID, !next.songs(in: playlistID).contains(where: { $0.id == draft.id }) { self.playlistID = nil }
             if draft.isNew { query = ""; selectedSongID = draft.id }
         } catch {
@@ -260,12 +268,12 @@ import JamCore
         } catch { self.error = error.localizedDescription; throw error }
     }
     func openLibrary(_ url: URL) {
-        guard url.lastPathComponent == "library.json" else { error = "Choose library.json from your Mac Jams library folder."; return }
+        guard url.lastPathComponent == "library.json" else { error = "Choose library.json from your Jam Rig library folder."; return }
         setFolder(url.deletingLastPathComponent())
     }
     func linkBacking(_ url: URL, songID: String) {
         retainAccess(url)
-        status = "Copying backing track to Mac Jams…"
+        status = "Copying backing track to Jam Rig…"
         let token = revision, folder = folderURL
         Task {
             do {

@@ -155,7 +155,7 @@ import UIKit
     }
     func updateDrummerVolume() { drumGain?.volume = drums.playing ? Float(drums.volume) : 0 }
     func startDrummer(output: AudioDevice?) async throws {
-        guard !suspended else { throw AudioFailure(message: "Audio is paused. Return to Mac Jams and reconnect audio before playing drums.") }
+        guard !suspended else { throw AudioFailure(message: "Audio is paused. Return to Jam Rig and reconnect audio before playing drums.") }
         let token = lifecycle
         guard let output else { throw AudioFailure(message: "Choose an output in Audio Settings before playing drums.") }
         await drums.prepare()

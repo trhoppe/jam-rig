@@ -162,7 +162,7 @@ public enum SongEditError: LocalizedError {
         case .conflict: return "This song changed on another device. Your draft is still here. Your recovery copy has been kept. Copy your ChordPro before discarding this draft, then reopen Edit to review the latest version."
         case .unresolvedCloudConflict: return "iCloud has conflicting library versions. Your draft is safe. Review the versions in Settings before saving."
         case .conflictsChanged: return "The library changed while you were reviewing it. Refresh the versions and choose again. All copies have been kept."
-        case .protectedLibrary: return "Choose the Mac Jams library folder, separate from JustChords. Its original library stays unchanged."
+        case .protectedLibrary: return "Choose the Jam Rig library folder, separate from JustChords. Its original library stays unchanged."
         }
     }
 }

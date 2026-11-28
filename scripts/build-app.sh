@@ -7,7 +7,7 @@ fi
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/ModuleCache"
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
-APP="$PWD/build/Mac Jams.app"
+APP="$PWD/build/Jam Rig.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 ./scripts/build-icon.sh
 cp "$PWD/build/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
@@ -29,14 +29,14 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>MacLooper</string>
 <key>CFBundleIdentifier</key><string>local.thoppe.maclooper</string>
-<key>CFBundleName</key><string>Mac Jams</string>
-<key>CFBundleDisplayName</key><string>Mac Jams</string>
+<key>CFBundleName</key><string>Jam Rig</string>
+<key>CFBundleDisplayName</key><string>Jam Rig</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.3.0</string>
 <key>CFBundleVersion</key><string>6</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
-<key>NSMicrophoneUsageDescription</key><string>Mac Jams listens to your AM4 guitar input to trigger and capture a loop. Live input is never monitored through the app.</string>
+<key>NSMicrophoneUsageDescription</key><string>Jam Rig listens to your AM4 guitar input to trigger and capture a loop. Live input is never monitored through the app.</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

@@ -11,7 +11,7 @@ native dropdowns, workspace-matched styling, and removal of the standalone USB v
 `dismiss()` pauses background polling without interrupting an in-flight edit;
 `stop()` releases the connection on app shutdown. The UI keeps the existing
 preset/scene/block editing and read-back verification. Permanent Save is available only through the explicit preset-header button.
-The standalone USB gain slider is omitted from the integrated UI; Mac Jams'
+The standalone USB gain slider is omitted from the integrated UI; Jam Rig'
 mix controls remain available in the jam workspace. Simulator hardware access uses the original optional
 localhost development helper; physical Mac/iPad use Core MIDI directly.
 

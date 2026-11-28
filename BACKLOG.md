@@ -1,4 +1,4 @@
-# Mac Jams backlog
+# Jam Rig backlog
 
 The redesign is complete. Remaining features, in priority order:
 

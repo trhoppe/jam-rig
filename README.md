@@ -1,4 +1,4 @@
-# Mac Jams
+# Jam Rig
 
 Planned work: [post-redesign backlog](BACKLOG.md).
 
@@ -12,7 +12,7 @@ drums use the installed Pop Drummer AUv3 instrument.
 
 ```sh
 ./scripts/build-app.sh
-open "build/Mac Jams.app"
+open "build/Jam Rig.app"
 ```
 
 Requires macOS 14 or newer and Xcode or the Swift command line tools to build. The script
@@ -44,13 +44,13 @@ There is no buffer selector. The Mac retains its strict 32-sample requirement.
 
 ## Chord charts, editing and iCloud library
 
-Mac Jams owns its `library.json`, with each song's **ChordPro text as the source
+Jam Rig owns its `library.json`, with each song's **ChordPro text as the source
 of truth**. Title, artist, key, BPM, time signature, duration and capo live in
 standard directives in `rawData`. The old JSON fields are maintained as
 compatibility copies. **JustChords syncing is disabled**, including the
 old launch-time import. Existing source bookmarks are ignored and removed; the
 original JustChords library is never written. The existing own library remains
-in **iCloud Drive → Mac Looper → library.json**, preserving access and data through
+in **iCloud Drive → Jam Rig → library.json**, preserving access and data through
 the app rename. On iPad, choose that same folder under **Settings → Choose library
 folder…**. An iPad without a shared-folder choice uses its local Documents/Library.
 
@@ -164,7 +164,7 @@ A recent local edit stays orange while the device's flag catches up. Save errors
 remain visible beside the preset heading; changing presets follows the AM4's
 normal behavior of leaving the previous working buffer.
 The standalone remote's USB playback slider is omitted here; use the existing
-Mac Jams mix controls.
+Jam Rig mix controls.
 
 The source lives in `Packages/AM4RemoteKit`, imported from the original local
 `am4-remote` checkout without modifying that project. It includes its catalogs,
@@ -175,13 +175,13 @@ the optional localhost helper can be enabled in the simulator with the
 
 One session owns the MIDI connection. It starts on first opening the remote;
 closing pauses polling without interrupting a pending verified operation. MIDI
-updates stay inside the remote UI, and the Mac Jams single-key playback/loop
+updates stay inside the remote UI, and the Jam Rig single-key playback/loop
 shortcuts are disabled while it is open. Audio routing and capture are unchanged.
 Close AM4-Edit when using the remote, as with the original standalone app.
 
 ```sh
 swift test --package-path Packages/AM4RemoteKit
-"build/Mac Jams.app/Contents/MacOS/MacLooper" --am4-resources-check
+"build/Jam Rig.app/Contents/MacOS/MacLooper" --am4-resources-check
 ```
 
 ## Workspace and controls
@@ -203,7 +203,7 @@ popup and editable percentage; typing or moving either control updates the same
 volume. The Player retains its seek bar and existing transport behavior.
 
 Shared palette, surfaces, button styles, hover feedback, and screen headers live
-in `Packages/JamDesignKit`, used by Mac Jams and AM4 Remote.
+in `Packages/JamDesignKit`, used by Jam Rig and AM4 Remote.
 
 ## Jam
 
@@ -376,9 +376,9 @@ length failures. File-type badges are omitted from the browser.
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
-"build/Mac Jams.app/Contents/MacOS/MacLooper" --devices
-"build/Mac Jams.app/Contents/MacOS/MacLooper" --smoke-test
-"build/Mac Jams.app/Contents/MacOS/MacLooper" --drummer-check
+"build/Jam Rig.app/Contents/MacOS/MacLooper" --devices
+"build/Jam Rig.app/Contents/MacOS/MacLooper" --smoke-test
+"build/Jam Rig.app/Contents/MacOS/MacLooper" --drummer-check
 ```
 
 The regression suite covers exact threshold capture, pre-roll, loop duration and

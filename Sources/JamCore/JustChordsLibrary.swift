@@ -166,7 +166,7 @@ public enum LibraryError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidFormat: return "This file is not a complete JustChords library. The last working library has been kept."
-        case .sameSourceAndDestination: return "Choose a separate Mac Looper folder. The JustChords source must remain read-only."
+        case .sameSourceAndDestination: return "Choose a separate Jam Rig folder. The JustChords source must remain read-only."
         }
     }
 }

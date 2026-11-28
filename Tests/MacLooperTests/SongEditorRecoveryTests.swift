@@ -3,6 +3,23 @@ import JamCore
 @testable import MacLooper
 
 final class SongEditorRecoveryTests: XCTestCase {
+    func testDraftRecoveryFollowsTheSharedLibraryRename() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let cloud = root.appendingPathComponent("com~apple~CloudDocs")
+        let old = cloud.appendingPathComponent("Mac Looper/library.json")
+        let renamed = cloud.appendingPathComponent("Jam Rig/library.json")
+        let store = SongDraftRecoveryStore(folder: root.appendingPathComponent("Recovery"))
+        defer { try? FileManager.default.removeItem(at: root) }
+        var draft = SongDraft(newSongID: "unsaved")
+        draft.title = "Unsaved Song"
+        try await store.write(RecoveredSongDraft(draft: draft, library: old), library: old, songID: draft.id, sequence: 1)
+        let recovered = try await store.drafts(in: renamed)
+        XCTAssertEqual(recovered.map(\.draft), [draft])
+        try await store.write(nil, library: renamed, songID: draft.id, sequence: 2)
+        let afterClearing = try await store.drafts(in: old)
+        XCTAssertTrue(afterClearing.isEmpty)
+    }
+
     @MainActor func testClosingAndReopeningEditorRestoresDraftThenDiscardRemovesIt() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
