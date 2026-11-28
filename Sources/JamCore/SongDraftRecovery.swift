@@ -10,6 +10,8 @@ public struct RecoveredSongDraft: Codable, Identifiable, Sendable {
     public let newSong: Bool?
     public let originalPlaylistIDs: Set<String>?
     public let playlistIDs: Set<String>?
+    public let am4Setup: SongAM4Setup?
+    private let hasAM4Snapshot: Bool?
     public let savedLoopName: String?
     public let backingTrackPath: String?
     public let backingImport: SongBackingImport?
@@ -19,6 +21,7 @@ public struct RecoveredSongDraft: Codable, Identifiable, Sendable {
     public var draft: SongDraft {
         var value = newSong == true ? SongDraft(newSongID: id) : SongDraft(song: LibrarySong(fields: originalFields), playlistIDs: originalPlaylistIDs)
         if let playlistIDs { value.playlistIDs = playlistIDs }
+        if hasAM4Snapshot == true { value.am4Setup = am4Setup }
         if hasMediaSnapshot == true {
             value.savedLoopName = savedLoopName
             value.backingTrackPath = backingTrackPath
@@ -30,6 +33,7 @@ public struct RecoveredSongDraft: Codable, Identifiable, Sendable {
     public init(draft: SongDraft, library: URL, updatedAt: Date = Date()) {
         self.library = Self.identity(library); originalFields = draft.original.fields
         chordPro = draft.chordPro; self.updatedAt = updatedAt
+        hasAM4Snapshot = true; am4Setup = draft.am4Setup
         hasMediaSnapshot = true
         savedLoopName = draft.savedLoopName; backingTrackPath = draft.backingTrackPath; backingImport = draft.backingImport
         newSong = draft.isNew; originalPlaylistIDs = draft.originalPlaylistIDs; playlistIDs = draft.playlistIDs

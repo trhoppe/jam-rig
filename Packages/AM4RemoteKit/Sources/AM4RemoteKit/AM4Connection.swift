@@ -806,6 +806,47 @@ final class AM4Connection {
         }
     }
 
+    func prepareSongAccess() async throws {
+        try Task.checkCancellation()
+        let wasStarted = worker != nil
+        start()
+        #if targetEnvironment(simulator)
+        guard Self.simulatorHelperEnabled else { throw ConnectionError.message(status) }
+        await readHelper()
+        try Task.checkCancellation()
+        #else
+        checkConnection()
+        if wasStarted && source == 0 { connectUSB() }
+        guard source != 0 else { throw ConnectionError.message("AM4 not connected. Connect it over USB and try again.") }
+        for _ in 0..<30 where !isConnected || isLoadingPresets {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #endif
+        guard isConnected, !isLoadingPresets else {
+            throw ConnectionError.message(isConnected ? "AM4 is still loading. Try again in a moment." : status)
+        }
+    }
+
+    func readSongSetup() async throws -> AM4SongCapture {
+        guard isConnected, !isLoadingPresets, !isEditingHardware, !isNavigating, !isSavingPreset else {
+            throw ConnectionError.message("Wait for the current AM4 operation to finish.")
+        }
+        isNavigating = true
+        defer { isNavigating = false }
+        #if targetEnvironment(simulator)
+        guard let location, let snapshot else { throw ConnectionError.message("Wait for the AM4 connection.") }
+        #else
+        await refreshTask?.value
+        let (location, snapshot) = try await readLocationAndSnapshot()
+        let (latestLocation, latestSnapshot) = try await readLocationAndSnapshot()
+        guard latestLocation == location, latestSnapshot.scene == snapshot.scene, latestSnapshot.name == snapshot.name else {
+            throw ConnectionError.message("The AM4 changed while reading. Try again after it settles.")
+        }
+        #endif
+        return AM4SongCapture(preset: location, scene: snapshot.scene, presetName: snapshot.name,
+                              sceneName: snapshot.sceneNames[snapshot.scene])
+    }
+
     func selectPreset(_ target: Int) async throws {
         guard let location else { throw ConnectionError.message("Wait for the AM4 connection.") }
         try await navigate(AM4NavigationCommand(preset: target, expectedLocation: location))
@@ -817,12 +858,14 @@ final class AM4Connection {
     }
 
     func navigate(_ command: AM4NavigationCommand) async throws {
-        guard command.isValid, isConnected, !isLoadingPresets, !isEditingHardware, !isNavigating else {
+        try Task.checkCancellation()
+        guard command.isValid, isConnected, !isLoadingPresets, !isEditingHardware, !isNavigating, !isSavingPreset else {
             throw ConnectionError.message("Wait for the current AM4 operation to finish.")
         }
         isNavigating = true
-        navigationStatus = command.preset.map { "Loading \(AM4Message.locationLabel($0))…" }
-            ?? "Switching to scene \(command.scene! + 1)…"
+        if let preset = command.preset { navigationStatus = "Loading \(AM4Message.locationLabel(preset))…" }
+        else if let scene = command.scene { navigationStatus = "Switching to scene \(scene + 1)…" }
+        else { navigationStatus = "Changing AM4 footswitch mode…" }
         defer {
             isNavigating = false
             #if !targetEnvironment(simulator)
@@ -844,6 +887,22 @@ final class AM4Connection {
             let (currentLocation, currentSnapshot) = try await readLocationAndSnapshot()
             if let target = command.preset, target == currentLocation {
                 navigationStatus = "Already on \(AM4Message.locationLabel(target))"; return
+            }
+            if command.footswitchMode != nil {
+                let latestLocation = try await query(AM4Message.locationRequest) { $0.location != nil }.location!
+                guard currentLocation == latestLocation, command.isConfirmed(location: latestLocation, scene: currentSnapshot.scene) else {
+                    throw ConnectionError.message("The AM4 preset or scene changed before setting footswitch mode.")
+                }
+                // Function 0x64 reports the result of function 0x12. This
+                // acknowledges the mode write, but does not report the mode.
+                let reply = try await query(AM4Message.navigationWrite(command)!) {
+                    $0.function == 0x64 && $0.payload.count == 2 && $0.payload.first == 0x12
+                }
+                guard reply.payload.last == 0 else {
+                    throw ConnectionError.message("The AM4 rejected the footswitch mode switch.")
+                }
+                navigationStatus = "AM4 accepted the footswitch mode switch"
+                return
             }
             if let target = command.scene {
                 let latestLocation = try await query(AM4Message.locationRequest) { $0.location != nil }.location!
@@ -1199,7 +1258,7 @@ final class AM4Connection {
         }
     }
 
-    private enum ConnectionError: LocalizedError {
+    enum ConnectionError: LocalizedError {
         case message(String)
         var errorDescription: String? {
             switch self { case .message(let text): return text }

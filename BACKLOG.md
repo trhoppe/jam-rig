@@ -2,12 +2,12 @@
 
 The redesign is complete. Remaining features, in priority order:
 
-1. **AM4 preset and scene recall.** Let a song restore its linked AM4 preset and scene.
-2. **Looper overdubbing.** Record another layer over an existing loop.
-3. **Keep the chart screen awake.** Keep the iPhone or iPad display awake while a song chart is visible in the foreground. Restore normal screen timeout when leaving the chart.
+1. **Looper overdubbing.** Record another layer over an existing loop.
 
 ## Completed
 
+- **Song AM4 recall.** Jam Setup captures the current preset and scene. Selecting the song recalls both and puts the AM4 in Scenes Mode.
+- **Keep the chart screen awake.** iPhone and iPad stay awake while a song chart is visible in the foreground and resume normal screen timeout when leaving it.
 - **Song loop and backing-track links.** Jam Setup links either or both assets to a song and loads them stopped when the song is selected.
 - **Backing-track slowdown.** The Player speed control slows tracks to 50–100% while preserving pitch.
 - **Save and recall loops** (2026-11-23, original priority 1): portable `.jamloop` files with stereo audio, BPM, bars, and actual take length. Recalled loops can queue playback on Drummer’s next 4/4 beat 1. Recording retains its immediate/threshold behavior. Drummer preset saving remains in its plugin.

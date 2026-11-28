@@ -99,6 +99,33 @@ extension LibraryTests {
 }
 
 extension LibraryTests {
+    func testAM4SongSetupSurvivesSavingRecoveryAndIndependentEdits() throws {
+        let library = try JustChordsLibrary(data: fixture)
+        var draft = SongDraft(song: library.songs[0])
+        let setup = SongAM4Setup(preset: 96, scene: 2, presetName: "Practice", sceneName: "Lead")
+        draft.am4Setup = setup
+        let saved = try library.applying(draft)
+        XCTAssertEqual(saved.songs[0].am4Setup, setup)
+        var legacyFields = saved.songs[0].fields
+        var legacySetup = setup.json.object
+        legacySetup["mode"] = .string("effects")
+        legacyFields["macJamsAM4Setup"] = .object(legacySetup)
+        XCTAssertEqual(LibrarySong(fields: legacyFields).am4Setup, setup)
+        XCTAssertEqual(saved.songs[0].chordPro, library.songs[0].chordPro)
+        let recovered = RecoveredSongDraft(draft: draft, library: URL(fileURLWithPath: "/tmp/library.json"))
+        let data = try JSONEncoder().encode(recovered)
+        XCTAssertEqual(try JSONDecoder().decode(RecoveredSongDraft.self, from: data).draft.am4Setup, setup)
+
+        var other = SongDraft(song: library.songs[0])
+        other.savedLoopName = "Take.jamloop"
+        XCTAssertEqual(try saved.applying(other).songs[0].am4Setup, setup)
+        other.am4Setup = SongAM4Setup(preset: 96, scene: 1, presetName: "Practice", sceneName: "Rhythm")
+        XCTAssertThrowsError(try saved.applying(other))
+        var removal = SongDraft(song: saved.songs[0])
+        removal.am4Setup = nil
+        XCTAssertNil(try saved.applying(removal).songs[0].am4Setup)
+    }
+
     func testSongMediaImportAndRemovalPreserveTheChart() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

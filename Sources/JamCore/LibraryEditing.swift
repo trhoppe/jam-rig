@@ -26,6 +26,12 @@ public extension JustChordsLibrary {
                 guard latest == baseVoicings[chord] || latest == edited else { throw SongEditError.conflict }
                 mergedDraft.chordVoicings[chord] = edited
             }
+            if draft.am4Setup != draft.original.am4Setup {
+                guard current.am4Setup == draft.original.am4Setup || current.am4Setup == draft.am4Setup else {
+                    throw SongEditError.conflict
+                }
+                mergedDraft.am4Setup = draft.am4Setup
+            }
             if draft.savedLoopName != draft.original.savedLoopName {
                 guard current.savedLoopName == draft.original.savedLoopName || current.savedLoopName == draft.savedLoopName else {
                     throw SongEditError.conflict

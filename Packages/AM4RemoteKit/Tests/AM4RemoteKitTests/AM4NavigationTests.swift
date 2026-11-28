@@ -40,6 +40,38 @@ final class AM4NavigationTests: XCTestCase {
         XCTAssertTrue(command.isConfirmed(location: 97, scene: 3))
         XCTAssertFalse(command.isConfirmed(location: 96, scene: 0))
     }
+    func testFootswitchModeCommandIsScopedToTheConfirmedScene() throws {
+        for (mode, bytes) in [(AM4FootswitchMode.scenes, [UInt8(0x49), 0x4B]), (.effects, [0x4A, 0x48])] {
+            let command = AM4NavigationCommand(footswitchMode: mode, expectedScene: 2, expectedLocation: 96)
+            let data = try XCTUnwrap(AM4Message.navigationWrite(command))
+            XCTAssertEqual(data, [0xF0, 0, 1, 0x74, 0x15, 0x12] + bytes + [0xF7])
+            XCTAssertTrue(command.isConfirmed(location: 96, scene: 2))
+            XCTAssertFalse(command.isConfirmed(location: 96, scene: 1))
+            XCTAssertFalse(command.isConfirmed(location: 97, scene: 2))
+        }
+    }
+    @MainActor func testSongCaptureAndModeRecallOnConnectedAM4() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        try XCTSkipUnless(environment["MAC_JAMS_AM4_SONG_CHECK"] == "1", "Requires a connected AM4 in Scenes Mode.")
+        let remote = AM4RemoteSession()
+        defer { remote.stop() }
+        let current = try await remote.captureSongSetup()
+        let targetPreset = environment["MAC_JAMS_AM4_SONG_TARGET_PRESET"].flatMap(Int.init) ?? current.preset
+        let targetScene = environment["MAC_JAMS_AM4_SONG_TARGET_SCENE"].flatMap(Int.init) ?? current.scene
+        do {
+            try await remote.recallSongSetup(preset: targetPreset, scene: targetScene, mode: .effects)
+            let recalled = try await remote.captureSongSetup()
+            XCTAssertEqual(recalled.preset, targetPreset)
+            XCTAssertEqual(recalled.scene, targetScene)
+            try await remote.recallSongSetup(preset: current.preset, scene: current.scene, mode: .scenes)
+        } catch {
+            try? await remote.recallSongSetup(preset: current.preset, scene: current.scene, mode: .scenes)
+            throw error
+        }
+        let after = try await remote.captureSongSetup()
+        XCTAssertEqual(after.preset, current.preset)
+        XCTAssertEqual(after.scene, current.scene)
+    }
     func testInvalidAndAmbiguousTargetsCannotWrite() {
         for command in [
             AM4NavigationCommand(preset: -1, expectedLocation: 96),
@@ -48,6 +80,9 @@ final class AM4NavigationTests: XCTestCase {
             AM4NavigationCommand(scene: 4, expectedLocation: 96),
             AM4NavigationCommand(scene: 1, expectedLocation: 104),
             AM4NavigationCommand(preset: 1, scene: 1, expectedLocation: 96),
+            AM4NavigationCommand(footswitchMode: .effects, expectedLocation: 96),
+            AM4NavigationCommand(footswitchMode: .scenes, expectedScene: 4, expectedLocation: 96),
+            AM4NavigationCommand(scene: 2, footswitchMode: .effects, expectedScene: 2, expectedLocation: 96),
             AM4NavigationCommand(expectedLocation: 96)
         ] {
             XCTAssertFalse(command.isValid)

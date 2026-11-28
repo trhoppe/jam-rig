@@ -1,6 +1,7 @@
 import JamDesignKit
 import SwiftUI
 import JamCore
+import AM4RemoteKit
 import UniformTypeIdentifiers
 #if os(macOS)
 import AppKit
@@ -19,6 +20,7 @@ struct SongEditorView: View {
     @State private var importingBacking = false
     @State private var backingError: String?
     private let looper: LooperModel
+    private let remote: AM4RemoteSession
     private var phone: Bool {
         #if os(iOS)
         UIDevice.current.userInterfaceIdiom == .phone
@@ -28,8 +30,8 @@ struct SongEditorView: View {
     }
     let close: () -> Void
     let save: (SongDraft) async throws -> Void
-    init(draft: SongDraft, library: SongLibraryModel, looper: LooperModel, close: @escaping () -> Void, save: @escaping (SongDraft) async throws -> Void) {
-        self.library = library; self.looper = looper
+    init(draft: SongDraft, library: SongLibraryModel, looper: LooperModel, remote: AM4RemoteSession, close: @escaping () -> Void, save: @escaping (SongDraft) async throws -> Void) {
+        self.library = library; self.looper = looper; self.remote = remote
         _editor = StateObject(wrappedValue: SongEditorModel(draft: draft, library: library)); self.close = close; self.save = save
     }
     var body: some View {
@@ -131,7 +133,7 @@ struct SongEditorView: View {
 
     }
     private var jamSetup: some View {
-        SongJamSetupFields(draft: $editor.draft, library: library, looper: looper, backingError: $backingError,
+        SongJamSetupFields(draft: $editor.draft, library: library, looper: looper, remote: remote, backingError: $backingError,
                            chooseLoop: { showingLoops = true }, chooseBacking: chooseBackingFile)
     }
 
@@ -247,11 +249,14 @@ private struct SongJamSetupFields: View {
     @Binding var draft: SongDraft
     let library: SongLibraryModel
     let looper: LooperModel
+    let remote: AM4RemoteSession
     @Binding var backingError: String?
     let chooseLoop: () -> Void
     let chooseBacking: () -> Void
     @State private var loopBPM: Double?
     @State private var loopError: String?
+    @State private var am4ReadRequest: UUID?
+    @State private var am4Error: String?
 
     private var backingName: String? {
         if let pending = draft.backingImport { return pending.name }
@@ -281,6 +286,8 @@ private struct SongJamSetupFields: View {
                 draft.backingTrackPath = draft.original.backingTrackPath == nil && library.backingURL(songID: draft.id) == nil ? nil : ""
                 backingError = nil
             })
+            am4Row
+            if let am4Error { Text(am4Error).font(.caption).foregroundStyle(.orange) }
             if let loopError { Text(loopError).font(.caption).foregroundStyle(.orange) }
             if let backingError { Text(backingError).font(.caption).foregroundStyle(.orange) }
         } header: {
@@ -299,6 +306,51 @@ private struct SongJamSetupFields: View {
                 if !Task.isCancelled { loopError = "Couldn’t read the saved loop: " + error.localizedDescription }
             }
         }
+    }
+
+    private var am4Row: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("AM4").font(.callout)
+                if let setup = draft.am4Setup {
+                    Text(am4Summary(setup)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+            Spacer(minLength: 8)
+            if draft.am4Setup != nil {
+                Button {
+                    draft.am4Setup = nil
+                    am4Error = nil
+                } label: { Image(systemName: "xmark") }
+                    .buttonStyle(JamIconStyle())
+                    .accessibilityLabel("Remove AM4 link").help("Remove AM4 link").disabled(am4ReadRequest != nil)
+            }
+            Button(am4ReadRequest == nil ? "Use Current AM4" : "Reading AM4…") {
+                am4Error = nil
+                am4ReadRequest = UUID()
+            }.buttonStyle(JamButtonStyle()).disabled(am4ReadRequest != nil).fixedSize()
+        }
+        .task(id: am4ReadRequest) {
+            if let request = am4ReadRequest { await captureAM4(request) }
+        }
+    }
+
+    private func am4Summary(_ setup: SongAM4Setup) -> String {
+        let preset = AM4Message.locationLabel(setup.preset) + (setup.presetName.isEmpty ? "" : " " + setup.presetName)
+        let scene = "Scene \(setup.scene + 1)" + (setup.sceneName.isEmpty ? "" : " " + setup.sceneName)
+        return [preset, scene].joined(separator: " · ")
+    }
+
+    private func captureAM4(_ request: UUID) async {
+        defer { if am4ReadRequest == request { am4ReadRequest = nil } }
+        do {
+            let capture = try await remote.captureSongSetup()
+            try Task.checkCancellation()
+            guard am4ReadRequest == request else { return }
+            draft.am4Setup = SongAM4Setup(preset: capture.preset, scene: capture.scene, presetName: capture.presetName,
+                                         sceneName: capture.sceneName)
+        } catch is CancellationError { }
+        catch { if !Task.isCancelled && am4ReadRequest == request { am4Error = error.localizedDescription } }
     }
 
     private func attachmentRow(_ title: String, name: String?, choose: @escaping () -> Void, remove: @escaping () -> Void) -> some View {

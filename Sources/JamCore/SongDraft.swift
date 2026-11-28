@@ -6,12 +6,39 @@ public struct SongBackingImport: Codable, Equatable, Sendable {
     public init(bookmark: Data, name: String) { self.bookmark = bookmark; self.name = name }
 }
 
+public struct SongAM4Setup: Codable, Equatable, Sendable {
+    public let preset: Int
+    public let scene: Int
+    public let presetName: String
+    public let sceneName: String
+
+    public init(preset: Int, scene: Int, presetName: String, sceneName: String) {
+        self.preset = preset; self.scene = scene
+        self.presetName = presetName; self.sceneName = sceneName
+    }
+
+    var isValid: Bool { (0..<104).contains(preset) && (0..<4).contains(scene) }
+    var json: JSONValue {
+        .object(["preset": .number(Double(preset)), "scene": .number(Double(scene)),
+                 "presetName": .string(presetName), "sceneName": .string(sceneName)])
+    }
+
+    init?(json: JSONValue?) {
+        guard let fields = json?.object,
+              let preset = fields["preset"]?.text.flatMap(Int.init), (0..<104).contains(preset),
+              let scene = fields["scene"]?.text.flatMap(Int.init), (0..<4).contains(scene) else { return nil }
+        self.init(preset: preset, scene: scene, presetName: fields["presetName"]?.text ?? "",
+                  sceneName: fields["sceneName"]?.text ?? "")
+    }
+}
+
 public struct SongDraft: Identifiable, Equatable, Sendable {
     public let original: LibrarySong
     public let isNew: Bool
     public let originalPlaylistIDs: Set<String>?
     public var playlistIDs: Set<String>
     public var chordVoicings: [String: GuitarChordShape]
+    public var am4Setup: SongAM4Setup?
     public var savedLoopName: String?
     public var backingTrackPath: String?
     public var backingImport: SongBackingImport?
@@ -33,6 +60,7 @@ public struct SongDraft: Identifiable, Equatable, Sendable {
     public init(song: LibrarySong, playlistIDs: Set<String>? = nil) {
         original = song; isNew = false
         chordVoicings = song.chordVoicings
+        am4Setup = song.am4Setup
         savedLoopName = song.savedLoopName; backingTrackPath = song.backingTrackPath
         originalPlaylistIDs = playlistIDs; self.playlistIDs = playlistIDs ?? []
         initialPlaylistIDs = playlistIDs ?? []
@@ -47,7 +75,7 @@ public struct SongDraft: Identifiable, Equatable, Sendable {
     }
     public var hasChanges: Bool {
         chordPro != initialSource || playlistIDs != initialPlaylistIDs || chordVoicings != original.chordVoicings ||
-            savedLoopName != original.savedLoopName || backingTrackPath != original.backingTrackPath || backingImport != nil
+            am4Setup != original.am4Setup || savedLoopName != original.savedLoopName || backingTrackPath != original.backingTrackPath || backingImport != nil
     }
     public var validationError: String? {
         do { _ = try changes(); return nil } catch { return error.localizedDescription }
@@ -56,6 +84,10 @@ public struct SongDraft: Identifiable, Equatable, Sendable {
         let voicingsChanged = chordVoicings != original.chordVoicings
         var songEdits: [String: JSONValue] = voicingsChanged ?
             ["macJamsChordVoicings": .object(chordVoicings.mapValues(\.json))] : [:]
+        if am4Setup != original.am4Setup {
+            if let am4Setup, !am4Setup.isValid { throw SongEditError.validation("Use a valid AM4 preset and scene.") }
+            songEdits["macJamsAM4Setup"] = am4Setup?.json ?? .null
+        }
         if savedLoopName != original.savedLoopName {
             songEdits["macJamsSavedLoop"] = savedLoopName.map(JSONValue.string) ?? .null
         }

@@ -45,6 +45,7 @@ public struct LibrarySong: Identifiable, Equatable, Sendable {
         return isChordProNative ? "" : fields["artist"]?.text ?? ""
     }
     public var chordPro: String { fields["rawData"]?.text ?? "" }
+    public var am4Setup: SongAM4Setup? { SongAM4Setup(json: fields["macJamsAM4Setup"]) }
     public var savedLoopName: String? { fields["macJamsSavedLoop"]?.text }
     // An explicit empty value clears a track even if an older manifest links it.
     public var backingTrackPath: String? { fields["macJamsBackingTrack"]?.text }

@@ -20,6 +20,7 @@ import JamCore
                 if !restored.isNew, restored.originalPlaylistIDs == nil, let current = library.library {
                     var upgraded = SongDraft(song: restored.original, playlistIDs: current.playlistIDs(containing: restored.id))
                     upgraded.chordPro = restored.chordPro
+                    upgraded.am4Setup = restored.am4Setup
                     upgraded.savedLoopName = restored.savedLoopName
                     upgraded.backingTrackPath = restored.backingTrackPath
                     upgraded.backingImport = restored.backingImport

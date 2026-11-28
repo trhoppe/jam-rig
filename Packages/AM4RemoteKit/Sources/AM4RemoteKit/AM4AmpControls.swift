@@ -272,22 +272,31 @@ extension AM4Message {
     }
 }
 
+public enum AM4FootswitchMode: String, Codable, Sendable {
+    case scenes, effects
+
+    var button: UInt8 { self == .scenes ? 0x49 : 0x4A }
+}
+
 /// A preset target is global. A scene target belongs to the preset shown
 /// when the user taps it, so scene commands carry that expected location.
 public struct AM4NavigationCommand: Codable, Sendable {
     public var preset: Int? = nil
     public var scene: Int? = nil
+    public var footswitchMode: AM4FootswitchMode? = nil
+    public var expectedScene: Int? = nil
     public let expectedLocation: Int
     public var isValid: Bool {
         (0..<104).contains(expectedLocation) &&
-        [preset != nil, scene != nil].filter({ $0 }).count == 1 &&
+        [preset != nil, scene != nil, footswitchMode != nil].filter({ $0 }).count == 1 &&
+        (footswitchMode == nil ? expectedScene == nil : expectedScene.map { (0..<4).contains($0) } == true) &&
         (preset == nil || (0..<104).contains(preset!)) &&
         (scene == nil || (0..<4).contains(scene!))
     }
     public func isConfirmed(location: Int, scene: Int) -> Bool {
         guard isValid, (0..<104).contains(location), (0..<4).contains(scene) else { return false }
         if let preset { return location == preset }
-        return location == expectedLocation && scene == self.scene
+        return location == expectedLocation && scene == (expectedScene ?? self.scene)
     }
 
 }
@@ -295,6 +304,7 @@ public struct AM4NavigationCommand: Codable, Sendable {
 extension AM4Message {
     public static func navigationWrite(_ command: AM4NavigationCommand) -> [UInt8]? {
         guard command.isValid else { return nil }
+        if let mode = command.footswitchMode { return request(function: 0x12, payload: [mode.button]) }
         // AM4 uses Float32 for preset indices, UInt32 for scene indices.
         let bits = command.preset.map { Float($0).bitPattern } ?? UInt32(command.scene!)
         let raw = (0..<4).map { UInt8((bits >> ($0 * 8)) & 255) }

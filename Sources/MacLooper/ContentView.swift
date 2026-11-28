@@ -4,6 +4,9 @@ import UniformTypeIdentifiers
 import JamCore
 import Combine
 import AM4RemoteKit
+#if os(iOS)
+import UIKit
+#endif
 
 struct ContentView: View, Equatable {
     let model: LooperModel
@@ -31,10 +34,18 @@ struct ContentView: View, Equatable {
     @State private var editingDraft: SongDraft?
     @State private var songSetupTask: Task<Void, Never>?
     @State private var loadingSongSetupID: String?
+    @State private var am4RecallError: String?
     #if os(iOS)
     private enum PhoneTab { case songs, chart, jam, tools }
     @State private var phoneTab = PhoneTab.songs
     @State private var settingsDismissAction: (() -> Void)?
+
+    private var keepsChartAwake: Bool {
+        phase == .active && library.selectedSong != nil &&
+            (isPhone ? phoneTab == .chart : showingChords) &&
+            editingDraft == nil && !showingSettings && !importing &&
+            !remote.isPresented && !showingChordLibrary && !showingScaleLibrary
+    }
     #endif
     private let accent = JamDesign.accent
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.model === rhs.model && lhs.files === rhs.files && lhs.library === rhs.library && lhs.remote === rhs.remote }
@@ -98,15 +109,30 @@ struct ContentView: View, Equatable {
                         .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(true).accessibilityHidden(false)
                 } else if let draft = editingDraft {
-                    SongEditorView(draft: draft, library: library, looper: model, close: endEditing) { draft in try await library.save(draft) }
+                    SongEditorView(draft: draft, library: library, looper: model, remote: remote, close: endEditing) { draft in try await library.save(draft) }
                         .frame(width: geo.size.width, height: geo.size.height)
                         .accessibilityAddTraits(.isModal)
                         .allowsHitTesting(true).accessibilityHidden(false)
                 }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let error = am4RecallError, editingDraft == nil, !remote.isPresented, !showingChordLibrary, !showingScaleLibrary {
+                HStack(spacing: 10) {
+                    Image(systemName: "hifispeaker").foregroundStyle(.orange)
+                    Text(error).font(.caption)
+                    Spacer(minLength: 0)
+                    Button("Retry AM4", action: retrySongAM4)
+                    Button { am4RecallError = nil } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Dismiss AM4 message")
+                }.padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(JamDesign.card)
+                    .accessibilityElement(children: .contain)
+            }
+        }
         .background(JamDesign.ground).foregroundStyle(JamDesign.text).tint(accent)
         #if os(iOS)
+        .modifier(ChartScreenAwake(visible: keepsChartAwake, drums: AudioEngineHost.shared.drums))
         .sheet(isPresented: $showingSettings, onDismiss: {
             let action = settingsDismissAction
             settingsDismissAction = nil
@@ -427,16 +453,37 @@ struct ContentView: View, Equatable {
         let previous = songSetupTask
         previous?.cancel()
         loadingSongSetupID = songID
+        am4RecallError = nil
+        let am4 = song?.am4Setup
         let loop = song?.savedLoopName.flatMap { LibraryFiles.songLoopURL(named: $0, in: library.folderURL) }
         let backing = songID.flatMap { library.backingURL(songID: $0) }
-        guard previous != nil || loop != nil || backing != nil else { return }
+        guard previous != nil || loop != nil || backing != nil || am4 != nil else { return }
         songSetupTask = Task {
             await previous?.value
             guard !Task.isCancelled else { return }
             async let track: Void = loadSongBacking(backing)
+            async let tone: Void = loadSongAM4(am4)
             if let loop { await model.openLoop(loop, forSong: songID) }
-            await track
+            _ = await (track, tone)
             if !Task.isCancelled { songSetupTask = nil }
+        }
+    }
+    private func retrySongAM4() {
+        guard songSetupTask == nil, let song = library.selectedSong, let setup = song.am4Setup else { return }
+        am4RecallError = nil
+        loadingSongSetupID = song.id
+        songSetupTask = Task {
+            await loadSongAM4(setup)
+            if !Task.isCancelled { songSetupTask = nil }
+        }
+    }
+    private func loadSongAM4(_ setup: SongAM4Setup?) async {
+        guard let setup else { return }
+        do {
+            try await remote.recallSongSetup(preset: setup.preset, scene: setup.scene, mode: .scenes)
+        } catch is CancellationError {
+        } catch {
+            if !Task.isCancelled { am4RecallError = error.localizedDescription }
         }
     }
     private func loadSongBacking(_ url: URL?) async {
@@ -456,6 +503,36 @@ struct ContentView: View, Equatable {
     }
     private func beginImport(_ kind: ImportKind) { showingSettings = false; importKind = kind; importing = true }
 }
+
+#if os(iOS)
+private struct ChartScreenAwake: ViewModifier {
+    let visible: Bool
+    @ObservedObject var drums: PopDrummerModel
+    @State private var windowID = UUID()
+
+    // The idle timer is app-wide. One iPad window leaving its chart
+    // must not reset it while another window still has a visible chart.
+    @MainActor private static var awakeWindows: Set<UUID> = []
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: visible && !drums.showingEditor, initial: true) { _, awake in
+                update(awake)
+            }
+            .onDisappear { update(false) }
+    }
+
+    private func update(_ awake: Bool) {
+        if awake { Self.awakeWindows.insert(windowID) }
+        else { Self.awakeWindows.remove(windowID) }
+        let shouldDisable = !Self.awakeWindows.isEmpty
+        let application = UIApplication.shared
+        if application.isIdleTimerDisabled != shouldDisable {
+            application.isIdleTimerDisabled = shouldDisable
+        }
+    }
+}
+#endif
 
 /// Match sibling card heights to the taller content, without a stored fixed size.
 private struct EqualHeightCardRow: Layout {
