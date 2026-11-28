@@ -2,8 +2,9 @@
 
 The redesign is complete. Remaining features, in priority order:
 
-1. **Saved song setups / setlists.** Extend Jam Setup to restore AM4 preset/scene, drummer settings, and volume balance. Support organizing setups into setlists.
+1. **AM4 preset and scene recall.** Let a song restore its linked AM4 preset and scene.
 2. **Looper overdubbing.** Record another layer over an existing loop.
+3. **Keep the chart screen awake.** Keep the iPhone or iPad display awake while a song chart is visible in the foreground. Restore normal screen timeout when leaving the chart.
 
 ## Completed
 
@@ -17,4 +18,4 @@ The redesign is complete. Remaining features, in priority order:
 - Use the user's saved Drummer preset with a hi-hat on the beat for metronome duties. Do not add a separate click-track metronome.
 - Use the AM4's tuner. An in-app tuner is not requested.
 
-Backlog agreed with the user on 2026-11-23. Remaining items need their own implementation request.
+Remaining items need their own implementation request.
