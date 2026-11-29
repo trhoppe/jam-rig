@@ -11,7 +11,7 @@ APP="$PWD/build/Jam Rig.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 ./scripts/build-icon.sh
 cp "$PWD/build/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
-cp Assets/AppIcon.png "$APP/Contents/Resources/LooperArtwork.png"
+cp Assets/Shared.xcassets/LooperArtwork.imageset/LooperArtwork.png "$APP/Contents/Resources/LooperArtwork.png"
 # Swift package resource bundles sit beside the executable in SwiftPM output.
 # Place them inside the app before signing so the standalone remote finds catalogs.
 for resource_bundle in "$BIN"/*.bundle; do

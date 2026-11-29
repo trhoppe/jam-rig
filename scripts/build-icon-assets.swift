@@ -46,11 +46,4 @@ for (set, image, opaque) in [("AppIconMac", mac, false), ("AppIconPad", pad, tru
         try write(image, size: Int((edge * scale).rounded()), to: directory.appendingPathComponent(item["filename"]!), opaque: opaque)
     }
 }
-let artwork = root.appendingPathComponent("Assets/Shared.xcassets/LooperArtwork.imageset")
-try FileManager.default.createDirectory(at: artwork, withIntermediateDirectories: true)
-try write(mac, size: 1024, to: artwork.appendingPathComponent("LooperArtwork.png"), opaque: false)
-let manifest = """
-{"images":[{"filename":"LooperArtwork.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}
-"""
-try Data(manifest.utf8).write(to: artwork.appendingPathComponent("Contents.json"))
-print("Generated Mac/iPad icon assets and welcome artwork; iPad assets have no alpha channel.")
+print("Generated Mac/iPad icon assets; iPad and iPhone assets have no alpha channel.")
